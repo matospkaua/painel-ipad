@@ -37,7 +37,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:ro
 #temp{font-size:92px;line-height:1.05;font-weight:500;letter-spacing:-3px}
 #desc{font-size:26px;font-weight:600;line-height:1.25}
 #extra{font-size:21px;line-height:1.4;margin-top:6px}
-#dias{display:flex;border-top:2px solid rgba(255,255,255,.35);padding:20px 0 24px;min-height:142px;flex-shrink:0}
+#dias{display:flex;border-top:2px solid rgba(255,255,255,.35);padding:18px 0 22px;min-height:134px;flex-shrink:0}
 .dia{flex:1;display:flex;align-items:center}
 .dia svg{width:44px;height:44px;margin-right:10px;flex:none}
 .dia b{display:block;font-size:20px;font-weight:600}
@@ -48,9 +48,29 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:ro
 .botao svg{width:36px;height:36px;margin-right:14px}
 .botao:active{opacity:.7}
 .madrugada .botao{background:#24262c;color:#c9c3b5}
-#cidade{margin-left:auto;font-size:19px;padding:12px 0 12px 16px;text-align:right;min-height:60px}
+#cidade{margin-left:auto;font-size:19px;padding:12px 0 12px 16px;text-align:right;min-height:60px;white-space:nowrap}
 #cidade u{text-decoration:none;border-bottom:1px solid currentColor}
 
+#verso{display:block;width:100%;text-align:left;font-size:22px;font-weight:500;line-height:1.35;padding:0 0 20px;-webkit-flex-shrink:0;flex-shrink:0}
+#verso b{font-weight:700;white-space:nowrap}
+#gTexto{font-size:44px;line-height:1.35;font-weight:500;max-width:860px;margin-top:24px}
+#gRef{font-size:28px;font-weight:600;margin:24px 0 60px;color:#a3401f}
+#credito{font-size:18px;line-height:1.45;max-width:640px;color:#665b48}
+#acoes{display:flex;flex-wrap:wrap;margin-bottom:16px}
+#acoes .claro{margin:0 14px 12px 0}
+#rotulo{position:relative;overflow:hidden;display:flex;align-items:center}
+#rotulo input{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;font-size:60px}
+#grade{display:flex;flex-wrap:wrap}
+.mini{width:148px;height:148px;margin:0 10px 10px 0;border:5px solid transparent;border-radius:10px;padding:0;overflow:hidden}
+.mini img{display:block;width:100%;height:100%;object-fit:cover;border-radius:5px}
+.mini.sel{border-color:#a3401f}
+.mini.sel img{opacity:.5}
+#tSlides{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;color:#fff}
+#slide{width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .8s}
+#slide.on{opacity:1}
+#faixa{position:absolute;left:0;bottom:0;padding:12px 26px 12px 30px;background:rgba(0,0,0,.6);border-radius:0 14px 0 0;font-weight:500}
+#sHora{font-size:60px;line-height:1;font-variant-numeric:tabular-nums}
+#sTemp{font-size:32px;margin-left:22px}
 .tela{position:fixed;top:0;left:0;right:0;bottom:0;background:#fbf7ee;color:#24201a;display:flex;flex-direction:column}
 .barra{display:flex;align-items:center;flex:none;padding:34px 40px 18px}
 .barra h2{font-size:38px;font-weight:600;flex:1;line-height:1.1}
@@ -86,7 +106,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:ro
 @media (orientation:portrait){
  #topo{flex-direction:column;align-items:flex-start;justify-content:space-evenly}
  #inicio{padding:48px 40px 36px}
- #hora{font-size:236px}
+ #hora{font-size:206px}
  #agora{width:100%;display:grid;grid-template-columns:130px 180px 1fr;align-items:center}
  #icone{grid-row:1/3}
  #temp{grid-row:1/3}
@@ -94,7 +114,8 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:ro
  #extra{align-self:start}
  #dias{flex-wrap:wrap}
  .dia{flex:none;width:33%;margin-bottom:14px}
- .botao{padding:0 24px}
+ .botao{padding:0 16px;font-size:23px;margin-right:8px}
+ .botao svg{margin-right:10px}
  #conta{font-size:170px}
 }
 </style>
@@ -105,10 +126,12 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:ro
     <div><div id="hora">--:--</div><div id="data"></div><div id="sol" hidden></div></div>
     <div id="agora" hidden><div id="icone"></div><div id="temp"></div><div id="desc"></div><div id="extra"></div></div>
   </div>
+  <button id="verso"><span id="vTexto"></span> <b id="vRef"></b></button>
   <div id="dias"><div id="aviso">Escolha sua cidade para ver a previsão do tempo.</div></div>
   <div id="botoes">
     <button class="botao" id="bReceitas"><svg viewBox="0 0 48 48"><path d="M8 20h32v14a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6zM3 24h5M40 24h5M6 14h36M20 9h8"/></svg>Receitas</button>
     <button class="botao" id="bTimer"><svg viewBox="0 0 48 48"><circle cx="24" cy="27" r="16"/><path d="M24 18v9l6 4M19 5h10"/></svg><span id="rotTimer">Timer</span></button>
+    <button class="botao" id="bFotos"><svg viewBox="0 0 48 48"><path d="M5 9h38v30H5zM5 33l11-11 9 9 6-6 12 11"/><circle cx="32" cy="17" r="3"/></svg>Fotos</button>
     <button id="cidade"><u>Escolher cidade</u></button>
   </div>
 </main>
@@ -155,10 +178,29 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:ro
   </div>
 </section>
 
+<section class="tela" id="tVerso" hidden>
+  <div class="barra"><h2>Versículo do dia</h2><button class="claro fechar">Voltar ao painel</button></div>
+  <div class="rolar"><p id="gTexto"></p><p id="gRef"></p><p id="credito">Bíblia Livre, © 2018 Diego Santos, Mario Sérgio e Marco Teles. Licença Creative Commons Atribuição 3.0 Brasil. Texto com pequenas adaptações de formato.</p></div>
+</section>
+
+<section class="tela" id="tFotos" hidden>
+  <div class="barra"><h2>Fotos</h2><button class="claro" id="bMostrar">Mostrar agora</button><button class="claro fechar">Voltar ao painel</button></div>
+  <div class="rolar">
+    <p class="texto">As fotos ficam guardadas só neste iPad. Elas passam na tela quando ninguém mexe no painel por 3 minutos.</p>
+    <div id="acoes"><label class="claro" id="rotulo">Adicionar fotos<input type="file" id="qFotos" accept="image/*" multiple></label><button class="claro" id="bAuto"></button><button class="claro" id="bApagar" hidden></button></div>
+    <p class="texto" id="msgFotos"></p>
+    <div id="grade"></div>
+  </div>
+</section>
+
+<section id="tSlides" hidden><img id="slide" alt=""><div id="faixa"><span id="sHora"></span><span id="sTemp"></span></div></section>
+
 <script src="receitas.js"></script>
+<script src="versiculos.js"></script>
 <script>
 (function(){
 'use strict';
+var VERSAO=2; /* aumente a cada mudança: o iPad confere de hora em hora e recarrega sozinho */
 function $(id){return document.getElementById(id);}
 function ler(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
 function gravar(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
@@ -172,7 +214,7 @@ function pegar(url,ok,erro){
 }
 
 /* telas */
-var telas=['tReceitas','tReceita','tTimer','tCidade','tIa'];
+var telas=['tReceitas','tReceita','tTimer','tCidade','tIa','tVerso','tFotos','tSlides'];
 function abrir(id){
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   for(var i=0;i<telas.length;i++)$(telas[i]).hidden=telas[i]!==id;
@@ -199,6 +241,9 @@ function relogio(){
   var d=agora(),h=d.getUTCHours();
   $('hora').textContent=dois(h)+':'+dois(d.getUTCMinutes());
   $('data').textContent=SEM[d.getUTCDay()]+', '+d.getUTCDate()+' de '+MES[d.getUTCMonth()];
+  var v=VERSICULOS[Math.floor(d.getTime()/86400000)%VERSICULOS.length];
+  if($('vRef').textContent!==v[0]){$('vTexto').textContent=$('gTexto').textContent=v[1];$('vRef').textContent=v[0];$('gRef').textContent=v[0];}
+  $('sHora').textContent=$('hora').textContent;$('sTemp').textContent=$('agora').hidden?'':$('temp').textContent;
   document.body.className=(h>=23||h<5)?'madrugada':h<12?'manha':h<18?'tarde':'noite';
 }
 
@@ -414,10 +459,127 @@ $('bPausa').onclick=function(){if(fim){resto=falta();fim=0;pintar();}else inicia
 $('bZera').onclick=zerar;
 $('bTimer').onclick=function(){abrir('tTimer');};
 
+$('verso').onclick=function(){abrir('tVerso');};
+
+/* fotos: guardadas no IndexedDB do iPad, nunca enviadas */
+var banco=null,fotos=[],sel={},ESPERA=180000,TROCA=20000,MAXFOTOS=200,ultimoToque=Date.now(),ultimaFoto=0,vez=-1,semAuto=!!ler('semAuto'),girar=true;
+(function(){ /* navegador novo já desvira a foto sozinho; o Safari 12, não */
+  var i=new Image();i.onload=function(){girar=i.naturalWidth!==1;};
+  i.src='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4QAiRXhpZgAATU0AKgAAAAgAAQESAAMAAAABAAYAAAAAAAD/2wBDACgcHiMeGSgjISMtKygwPGRBPDc3PHtYXUlkkYCZlo+AjIqgtObDoKrarYqMyP/L2u71////m8H////6/+b9//j/2wBDASstLTw1PHZBQXb4pYyl+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj/wAARCAABAAIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDFooooA//Z';
+})();
+function aFotos(t){$('msgFotos').textContent=t;}
+function loja(modo){return banco.transaction('fotos',modo).objectStore('fotos');}
+try{
+  var pedido=indexedDB.open('painel',1);
+  pedido.onupgradeneeded=function(){pedido.result.createObjectStore('fotos',{keyPath:'id',autoIncrement:true});};
+  pedido.onsuccess=function(){banco=pedido.result;lerFotos();};
+  pedido.onerror=function(){aFotos('Este navegador não deixou guardar fotos.');};
+}catch(e){aFotos('Este navegador não deixou guardar fotos.');}
+function lerFotos(){
+  var l=[];loja('readonly').openCursor().onsuccess=function(e){
+    var c=e.target.result;if(c){l.push({id:c.value.id,mini:c.value.mini});c.continue();}else{fotos=l;sel={};grade();}
+  };
+}
+function grade(){
+  $('grade').innerHTML='';
+  fotos.forEach(function(f){
+    var b=el('button','mini'),i=el('img');i.src=f.mini;i.alt='Foto';b.appendChild(i);
+    b.onclick=function(){if(sel[f.id])delete sel[f.id];else sel[f.id]=1;b.className='mini'+(sel[f.id]?' sel':'');botoesFotos();};
+    $('grade').appendChild(b);
+  });
+  botoesFotos();
+}
+function botoesFotos(){
+  var n=Object.keys(sel).length;
+  $('bApagar').hidden=!n;$('bApagar').textContent=n===1?'Apagar 1 foto do painel':'Apagar '+n+' fotos do painel';
+  $('bMostrar').hidden=!fotos.length;
+  $('bAuto').textContent=semAuto?'Passar sozinhas: desligado':'Passar sozinhas: ligado';
+}
+function orientacao(buf){ /* lê a rotação gravada no JPEG */
+  var d=new DataView(buf),p=2,n=d.byteLength;
+  if(n<4||d.getUint16(0)!==0xFFD8)return 1;
+  try{while(p<n){
+    var m=d.getUint16(p),t=d.getUint16(p+2);
+    if(m===0xFFE1&&d.getUint32(p+4)===0x45786966){
+      var b=p+10,le=d.getUint16(b)===0x4949,o=b+d.getUint32(b+4,le),q=d.getUint16(o,le);
+      for(var i=0;i<q;i++)if(d.getUint16(o+2+i*12,le)===0x0112)return d.getUint16(o+2+i*12+8,le);
+      return 1;
+    }
+    if((m&0xFF00)!==0xFF00||m===0xFFDA)return 1;
+    p+=2+t;
+  }}catch(e){}
+  return 1;
+}
+function reduzir(img,o,max,qual){
+  var w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas'),x;
+  w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k));
+  c.width=o>4?h:w;c.height=o>4?w:h;x=c.getContext('2d');
+  if(o===2)x.transform(-1,0,0,1,w,0);else if(o===3)x.transform(-1,0,0,-1,w,h);else if(o===4)x.transform(1,0,0,-1,0,h);
+  else if(o===5)x.transform(0,1,1,0,0,0);else if(o===6)x.transform(0,1,-1,0,h,0);else if(o===7)x.transform(0,-1,-1,0,h,w);else if(o===8)x.transform(0,-1,1,0,0,w);
+  x.drawImage(img,0,0,w,h);var u=c.toDataURL('image/jpeg',qual);c.width=c.height=0;return u;
+}
+function guardar(arq,fim){
+  var l=new FileReader();l.onerror=function(){fim(false);};
+  l.onload=function(){
+    var o=girar?orientacao(l.result):1,u=URL.createObjectURL(arq),i=new Image();
+    i.onerror=function(){URL.revokeObjectURL(u);fim(false);};
+    i.onload=function(){
+      var r;try{r={foto:reduzir(i,o,1600,.82),mini:reduzir(i,o,300,.75)};}catch(e){r=null;}
+      URL.revokeObjectURL(u);if(!r||r.foto.length<100)return fim(false);
+      try{var t=banco.transaction('fotos','readwrite');t.objectStore('fotos').add(r);
+        t.oncomplete=function(){fim(true);};t.onerror=t.onabort=function(){fim(false);fim=function(){};};}catch(e){fim(false);}
+    };i.src=u;
+  };
+  l.readAsArrayBuffer(arq.slice(0,262144));
+}
+$('qFotos').onchange=function(){
+  var a=[].slice.call(this.files),n=0,ok=0,cabe=Math.max(0,MAXFOTOS-fotos.length),sobra=Math.max(0,a.length-cabe),campo=this;
+  if(!banco||!a.length)return;a=a.slice(0,cabe);campo.disabled=true;
+  (function prox(){
+    ultimoToque=Date.now();
+    if(n<a.length){aFotos('Guardando '+(n+1)+' de '+a.length+'...');return guardar(a[n++],function(b){if(b)ok++;setTimeout(prox,50);});}
+    campo.disabled=false;campo.value='';lerFotos();
+    aFotos((ok===1?'1 foto guardada.':ok+' fotos guardadas.')+(ok<a.length?' Não consegui guardar '+(a.length-ok)+'.':'')+(sobra?' O limite é de '+MAXFOTOS+' fotos.':''));
+  })();
+};
+$('bApagar').onclick=function(){
+  var t=banco.transaction('fotos','readwrite');Object.keys(sel).forEach(function(k){t.objectStore('fotos').delete(+k);});
+  t.oncomplete=function(){aFotos('Apagadas do painel. As originais continuam no app Fotos.');lerFotos();};
+};
+$('bAuto').onclick=function(){semAuto=!semAuto;gravar('semAuto',semAuto);botoesFotos();};
+$('bFotos').onclick=function(){aFotos('');abrir('tFotos');};
+$('bMostrar').onclick=function(){passar();};
+$('tSlides').onclick=function(){abrir(null);};
+function passar(){
+  if(!banco||!fotos.length)return;
+  ultimaFoto=Date.now();vez=(vez+1)%fotos.length;
+  loja('readonly').get(fotos[vez].id).onsuccess=function(e){
+    var f=e.target.result,s=$('slide');if(!f)return;
+    if($('tSlides').hidden){s.className='';abrir('tSlides');}
+    s.className='';setTimeout(function(){s.onload=function(){s.className='on';};s.src=f.foto;if(s.complete)s.className='on';},s.src?800:0);
+  };
+}
+function vigiaFotos(){
+  var livre=true;telas.forEach(function(t){if(!$(t).hidden)livre=false;});
+  if(!$('tSlides').hidden){
+    if(document.body.className==='madrugada')abrir(null);
+    else if(fotos.length>1&&Date.now()-ultimaFoto>TROCA)passar();
+  }else if(livre&&!semAuto&&fotos.length&&document.body.className!=='madrugada'&&Date.now()-ultimoToque>ESPERA)passar();
+}
+['touchstart','mousedown','keydown'].forEach(function(n){document.addEventListener(n,function(){ultimoToque=Date.now();},true);});
+
 document.addEventListener('visibilitychange',function(){if(!document.hidden){rotina();mostrar();pintar();}});
 relogio();mostrar();atualizar();pintar();
-setInterval(function(){rotina();pintar();},500);
+setInterval(function(){rotina();pintar();vigiaFotos();},500);
 setInterval(mostrar,60000);
+setInterval(function(){
+  var x=new XMLHttpRequest();x.open('GET','index.html');x.setRequestHeader('Cache-Control','no-cache');
+  x.onload=function(){
+    var m=x.status===200&&/var VERSAO=(\d+)/.exec(x.responseText),livre=true;
+    telas.forEach(function(t){if(t!=='tSlides'&&!$(t).hidden)livre=false;});
+    if(m&&+m[1]>VERSAO&&livre&&!falta()&&!tocando)location.reload();
+  };x.send();
+},3600000);
 })();
 </script>
 </body>
