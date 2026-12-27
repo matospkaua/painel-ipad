@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Painel">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="icon" href="icone.png">
+<!-- Feito para o Safari 12 (iPad mini 2): só JavaScript ES5 e CSS antigo. Não usar "gap" em flex, clamp(), inset, ?. ou ??. -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:"Avenir Next",Avenir,"Nunito Sans","Segoe UI",sans-serif;color:#fff;background:#17324d;transition:background-color 2s;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+body.manha{background:#1f5f78}
+body.tarde{background:#a3492c}
+body.noite{background:#1d2747}
+body.madrugada{background:#07090f;color:#a9a396}
+button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0;-webkit-appearance:none;touch-action:manipulation}
+button{cursor:pointer}
+input:focus{outline:3px solid #ffd27a;outline-offset:2px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+
+#inicio{height:100%;padding:44px 48px 36px;display:flex;flex-direction:column}
+#topo{flex:1;display:flex;align-items:center;justify-content:space-between}
+#hora{font-size:224px;line-height:1;font-weight:500;letter-spacing:-9px;margin-left:-8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#data{font-size:36px;font-weight:500;margin-top:8px}
+#sol{font-size:25px;font-weight:500;margin-top:14px;display:flex;align-items:center}
+#sol svg{width:38px;height:38px;margin-right:10px}
+#sol span{margin-right:32px}
+#agora{width:264px;flex:none;text-align:left}
+#agora svg{width:104px;height:104px;margin-left:-6px}
+#temp{font-size:92px;line-height:1.05;font-weight:500;letter-spacing:-3px}
+#desc{font-size:26px;font-weight:600;line-height:1.25}
+#extra{font-size:21px;line-height:1.4;margin-top:6px}
+#dias{display:flex;border-top:2px solid rgba(255,255,255,.35);padding:20px 0 24px;min-height:142px;flex-shrink:0}
+.dia{flex:1;display:flex;align-items:center}
+.dia svg{width:44px;height:44px;margin-right:10px;flex:none}
+.dia b{display:block;font-size:20px;font-weight:600}
+.dia span{display:block;font-size:22px;line-height:1.3;white-space:nowrap}
+#aviso{font-size:22px;align-self:center}
+#botoes{display:flex;align-items:center}
+.botao{height:80px;padding:0 32px;font-size:27px;font-weight:600;background:#fff;color:#14202c;border-radius:14px;display:flex;align-items:center;margin-right:16px}
+.botao svg{width:36px;height:36px;margin-right:14px}
+.botao:active{opacity:.7}
+.madrugada .botao{background:#24262c;color:#c9c3b5}
+#cidade{margin-left:auto;font-size:19px;padding:12px 0 12px 16px;text-align:right;min-height:60px}
+#cidade u{text-decoration:none;border-bottom:1px solid currentColor}
+
+.tela{position:fixed;top:0;left:0;right:0;bottom:0;background:#fbf7ee;color:#24201a;display:flex;flex-direction:column}
+.barra{display:flex;align-items:center;flex:none;padding:34px 40px 18px}
+.barra h2{font-size:38px;font-weight:600;flex:1;line-height:1.1}
+.claro{height:60px;padding:0 24px;font-size:22px;font-weight:600;border-radius:12px;background:#24201a;color:#fff;margin-left:14px;white-space:nowrap}
+.claro:active{opacity:.7}
+.rolar{flex:1;overflow-y:scroll;-webkit-overflow-scrolling:touch;padding:6px 40px 40px}
+.busca{display:flex;margin-bottom:22px}
+.busca input{flex:1;height:64px;font-size:24px;padding:0 20px;background:#fff;border:2px solid #24201a;border-radius:12px;-webkit-user-select:text;user-select:text;min-width:0}
+.busca .claro{height:64px}
+.item{display:flex;align-items:center;width:100%;text-align:left;min-height:78px;padding:12px 0;border-bottom:1px solid #cfc5b0;font-size:27px;font-weight:600}
+.item:last-child{border-bottom:0;font-weight:500}
+#lista .item:last-child{border-bottom:1px solid #cfc5b0;font-weight:600}
+.item span{margin-left:auto;padding-left:20px;font-size:21px;font-weight:500;color:#665b48;white-space:nowrap}
+.colunas{display:flex}
+#ings{width:36%;flex:none;padding-right:36px}
+#passos{flex:1}
+.colunas h3{font-size:22px;font-weight:600;margin-bottom:8px;color:#a3401f}
+.ing{display:flex;align-items:center;width:100%;min-height:54px;text-align:left;font-size:22px;line-height:1.25;padding:7px 0}
+.ing i{width:26px;height:26px;border:2px solid #24201a;border-radius:6px;margin-right:14px;flex:none}
+.ing.ok{color:#756a57;text-decoration:line-through}
+.ing.ok i{background:#a3401f;border-color:#a3401f}
+#passos ol{padding-left:32px}
+#passos li{font-size:25px;line-height:1.4;padding:0 0 18px 6px}
+.min{height:48px;font-size:20px;padding:0 18px;margin:8px 0 0;display:block}
+#centro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:40px}
+#conta{font-size:190px;line-height:1.1;font-weight:500;letter-spacing:-6px;font-variant-numeric:tabular-nums}
+#centro div.linha{display:flex;margin-top:26px}
+#centro .claro{height:76px;font-size:26px;margin:0 8px}
+.tocando{background:#a3401f;color:#fff}
+.texto{font-size:23px;line-height:1.45;max-width:760px;margin:4px 0 20px}
+#msgIa{font-size:23px;line-height:1.45;padding:18px 20px;margin-bottom:14px;background:#f1e7d1;border-radius:12px;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
+#msg{font-size:22px;line-height:1.4;padding:8px 0}
+@media (orientation:portrait){
+ #topo{flex-direction:column;align-items:flex-start;justify-content:space-evenly}
+ #inicio{padding:48px 40px 36px}
+ #hora{font-size:236px}
+ #agora{width:100%;display:grid;grid-template-columns:130px 180px 1fr;align-items:center}
+ #icone{grid-row:1/3}
+ #temp{grid-row:1/3}
+ #desc{align-self:end}
+ #extra{align-self:start}
+ #dias{flex-wrap:wrap}
+ .dia{flex:none;width:33%;margin-bottom:14px}
+ .botao{padding:0 24px}
+ #conta{font-size:170px}
+}
+</style>
+</head>
+<body>
+<main id="inicio">
+  <div id="topo">
+    <div><div id="hora">--:--</div><div id="data"></div><div id="sol" hidden></div></div>
+    <div id="agora" hidden><div id="icone"></div><div id="temp"></div><div id="desc"></div><div id="extra"></div></div>
+  </div>
+  <div id="dias"><div id="aviso">Escolha sua cidade para ver a previsão do tempo.</div></div>
+  <div id="botoes">
+    <button class="botao" id="bReceitas"><svg viewBox="0 0 48 48"><path d="M8 20h32v14a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6zM3 24h5M40 24h5M6 14h36M20 9h8"/></svg>Receitas</button>
+    <button class="botao" id="bTimer"><svg viewBox="0 0 48 48"><circle cx="24" cy="27" r="16"/><path d="M24 18v9l6 4M19 5h10"/></svg><span id="rotTimer">Timer</span></button>
+    <button id="cidade"><u>Escolher cidade</u></button>
+  </div>
+</main>
+
+<section class="tela" id="tReceitas" hidden>
+  <div class="barra"><h2>Receitas</h2><button class="claro fechar">Voltar ao painel</button></div>
+  <div class="rolar">
+    <form class="busca" id="fReceita"><input id="qReceita" type="text" placeholder="Pergunte uma receita, sem anúncios" aria-label="Pergunte uma receita" autocomplete="off"><button class="claro" type="submit">Perguntar</button></form>
+    <div id="msgIa" hidden></div>
+    <div id="lista"></div>
+    <button class="item" id="bIa">Configurar a inteligência artificial<span id="estadoIa"></span></button>
+  </div>
+</section>
+
+<section class="tela" id="tReceita" hidden>
+  <div class="barra"><h2 id="rNome"></h2><button class="claro" id="bLista">Todas as receitas</button><button class="claro fechar">Painel</button></div>
+  <div class="rolar" id="rRolar"><div class="colunas"><div id="ings"></div><div id="passos"></div></div></div>
+</section>
+
+<section class="tela" id="tIa" hidden>
+  <div class="barra"><h2>Inteligência artificial</h2><button class="claro" id="bIaVolta">Voltar às receitas</button></div>
+  <div class="rolar">
+    <p class="texto">Cole aqui a chave gratuita do Gemini, criada no computador em aistudio.google.com/apikey. Ela fica guardada só neste iPad.</p>
+    <form class="busca" id="fIa"><input id="qIa" type="password" placeholder="Chave do Gemini" aria-label="Chave do Gemini" autocomplete="off"><button class="claro" type="submit">Salvar</button></form>
+    <button class="claro" id="bIaTira" style="margin:0">Apagar a chave deste iPad</button>
+    <p class="texto" id="msgChave"></p>
+  </div>
+</section>
+
+<section class="tela" id="tTimer" hidden>
+  <div class="barra"><h2 id="tTitulo">Timer</h2><button class="claro" id="bVoltaRec" hidden>Voltar à receita</button><button class="claro fechar">Voltar ao painel</button></div>
+  <div id="centro">
+    <div id="conta">00:00</div>
+    <div class="linha"><button class="claro mais" data-m="1">+1 min</button><button class="claro mais" data-m="5">+5 min</button><button class="claro mais" data-m="10">+10 min</button></div>
+    <div class="linha"><button class="claro" id="bPausa">Pausar</button><button class="claro" id="bZera">Zerar</button></div>
+  </div>
+</section>
+
+<section class="tela" id="tCidade" hidden>
+  <div class="barra"><h2>Sua cidade</h2><button class="claro fechar">Voltar ao painel</button></div>
+  <div class="rolar">
+    <form class="busca" id="fCidade"><input id="qCidade" type="text" placeholder="Nome da cidade" aria-label="Nome da cidade" autocomplete="off"><button class="claro" type="submit">Procurar</button></form>
+    <div id="msg"></div><div id="cidades"></div>
+  </div>
+</section>
+
+<script src="receitas.js"></script>
+<script>
+(function(){
+'use strict';
+function $(id){return document.getElementById(id);}
+function ler(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+function gravar(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function dois(n){return (n<10?'0':'')+n;}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function pegar(url,ok,erro){
+  var x=new XMLHttpRequest();x.open('GET',url);x.timeout=20000;
+  x.onload=function(){var j=null;try{j=JSON.parse(x.responseText);}catch(e){}
+    if(x.status===200&&j)ok(j);else erro();};
+  x.onerror=x.ontimeout=erro;x.send();
+}
+
+/* telas */
+var telas=['tReceitas','tReceita','tTimer','tCidade','tIa'];
+function abrir(id){
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  for(var i=0;i<telas.length;i++)$(telas[i]).hidden=telas[i]!==id;
+  window.scrollTo(0,0);
+}
+var fechar=document.querySelectorAll('.fechar');
+for(var f=0;f<fechar.length;f++)fechar[f].onclick=function(){abrir(null);};
+
+/* relógio: usa o fuso da cidade, porque o iPad antigo pode ainda aplicar o horário de verão extinto */
+var cidade=ler('cidade'),clima=ler('clima');
+/* a primeira cidade pode vir no endereço: #cidade=Nome,latitude,longitude */
+if(!cidade&&location.hash.indexOf('#cidade=')===0){
+  var h=decodeURIComponent(location.hash.slice(8)).split(',');
+  if(h.length===3&&isFinite(h[1])&&isFinite(h[2])){cidade={nome:h[0],lat:+h[1],lon:+h[2]};clima=null;gravar('cidade',cidade);}
+}
+var SEM=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+var MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function agora(){
+  var d=new Date();
+  var desvio=clima?clima.utc_offset_seconds*1000:-d.getTimezoneOffset()*60000;
+  return new Date(d.getTime()+desvio); /* ler sempre com getUTC* */
+}
+function relogio(){
+  var d=agora(),h=d.getUTCHours();
+  $('hora').textContent=dois(h)+':'+dois(d.getUTCMinutes());
+  $('data').textContent=SEM[d.getUTCDay()]+', '+d.getUTCDate()+' de '+MES[d.getUTCMonth()];
+  document.body.className=(h>=23||h<5)?'madrugada':h<12?'manha':h<18?'tarde':'noite';
+}
+
+/* tempo */
+var NUV='<path d="M14 36h20a8 8 0 0 0 1-16 12 12 0 0 0-23-1 8.500 8.500 0 0 0 2 17z"/>';
+var NUVALTA='<path d="M14 30h20a8 8 0 0 0 1-16 12 12 0 0 0-23-1 8.500 8.500 0 0 0 2 17z"/>';
+var ICO={
+ sol:'<circle cx="24" cy="24" r="9"/><path d="M24 4v5M24 39v5M4 24h5M39 24h5M10 10l3 3M35 35l3 3M10 38l3-3M35 13l3-3"/>',
+ lua:'<path d="M38 29A16 16 0 0 1 19 10a16 16 0 1 0 19 19z"/>',
+ parcial:'<path d="M21 13a8 8 0 0 1 15 5M28 3v3M40 7l-2 2M44 19h-3M16 7l2 2"/><path d="M12 40h19a7 7 0 0 0 1-14 10.500 10.500 0 0 0-20-1 7.500 7.500 0 0 0 0 15z"/>',
+ nuvem:NUV,
+ neblina:'<path d="M8 14h32M4 22h34M10 30h34M8 38h26"/>',
+ chuva:NUVALTA+'<path d="M16 36l-2 6M25 36l-2 6M34 36l-2 6"/>',
+ neve:NUVALTA+'<path d="M15 38v.1M24 38v.1M33 38v.1M19 44v.1M28 44v.1"/>',
+ raio:NUVALTA+'<path d="M26 30l-6 8h7l-4 7"/>'
+};
+function tempo(c,dia){
+  if(c===0)return dia?['sol','Céu limpo']:['lua','Céu limpo'];
+  if(c===1)return dia?['sol','Poucas nuvens']:['lua','Poucas nuvens'];
+  if(c===2)return dia?['parcial','Parcialmente nublado']:['nuvem','Parcialmente nublado'];
+  if(c===3)return ['nuvem','Nublado'];
+  if(c<=48)return ['neblina','Neblina'];
+  if(c<=57)return ['chuva','Garoa'];
+  if(c<=67)return ['chuva',c===61?'Chuva fraca':c===65?'Chuva forte':'Chuva'];
+  if(c<=77)return ['neve','Neve'];
+  if(c<=82)return ['chuva','Pancadas de chuva'];
+  if(c<=86)return ['neve','Neve'];
+  return ['raio','Trovoadas'];
+}
+function svg(n){return '<svg viewBox="0 0 48 48" aria-hidden="true">'+ICO[n]+'</svg>';}
+function grau(n){return Math.round(n)+'°';}
+function isoHoje(){var d=agora();return d.getUTCFullYear()+'-'+dois(d.getUTCMonth()+1)+'-'+dois(d.getUTCDate());}
+var falhou=false;
+function mostrar(){
+  var b=$('cidade');b.innerHTML='';
+  b.appendChild(el('u','',cidade?cidade.nome:'Escolher cidade'));
+  if(!cidade)return;
+  var d=clima&&clima.daily,i=d?d.time.indexOf(isoHoje()):-1;
+  var velho=!clima||Date.now()-clima.quando>3*3600000;
+  b.appendChild(el('div','',clima?(velho?'Sem atualizar desde ':'Open-Meteo, ')+hora(clima.quando):''));
+  $('agora').hidden=velho||i<0;$('sol').hidden=true;
+  var caixa=$('dias');caixa.innerHTML='';
+  if(i<0){caixa.appendChild(el('div','',falhou?'Não consegui buscar a previsão. Tento de novo em alguns minutos.':'Buscando a previsão...')).id='aviso';return;}
+  if(d.sunrise&&d.sunset){
+    var S='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 38h38M13 38a11 11 0 0 1 22 0M7 25l4 3M41 25l-4 3';
+    $('sol').innerHTML=S+'M24 20V6M18 12l6-6 6 6"/></svg><span>Nasce às '+d.sunrise[i].slice(11,16)+'</span>'+S+'M24 6v14M18 14l6 6 6-6"/></svg><span>Se põe às '+d.sunset[i].slice(11,16)+'</span>';
+    $('sol').hidden=false;
+  }
+  var c=clima.current,t=tempo(c.weather_code,c.is_day);
+  $('icone').innerHTML=svg(t[0]);$('temp').textContent=grau(c.temperature_2m);$('desc').textContent=t[1];
+  var p=d.precipitation_probability_max[i];
+  $('extra').innerHTML='';
+  $('extra').appendChild(el('div','','Sensação de '+grau(c.apparent_temperature)));
+  $('extra').appendChild(el('div','','Hoje: '+grau(d.temperature_2m_min[i])+' a '+grau(d.temperature_2m_max[i])));
+  if(p!=null)$('extra').appendChild(el('div','','Chance de chuva: '+p+'%'));
+  for(var k=i+1;k<d.time.length&&k<=i+5;k++){
+    var q=d.time[k].split('-'),nome=SEM[new Date(Date.UTC(+q[0],q[1]-1,+q[2])).getUTCDay()].split('-')[0];
+    var x=el('div','dia');x.innerHTML=svg(tempo(d.weather_code[k],1)[0]);
+    var y=el('div');y.appendChild(el('b','',k===i+1?'amanhã':nome));
+    y.appendChild(el('span','',grau(d.temperature_2m_min[k])+' a '+grau(d.temperature_2m_max[k])));
+    var r=d.precipitation_probability_max[k];
+    y.appendChild(el('span','',r==null?'':'chuva '+r+'%'));
+    x.appendChild(y);caixa.appendChild(x);
+  }
+}
+function hora(ms){var d=new Date(ms+(clima?clima.utc_offset_seconds*1000:0));return dois(d.getUTCHours())+':'+dois(d.getUTCMinutes());}
+var tentativa=0;
+function atualizar(){
+  if(!cidade)return;
+  tentativa=Date.now();var pedida=cidade;
+  pegar('https://api.open-meteo.com/v1/forecast?latitude='+cidade.lat+'&longitude='+cidade.lon+
+   '&current=temperature_2m,apparent_temperature,is_day,weather_code'+
+   '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=7',
+   function(j){if(pedida!==cidade||!j.daily||!j.current)return;falhou=false;j.quando=Date.now();clima=j;gravar('clima',j);relogio();mostrar();},
+   function(){if(pedida!==cidade)return;falhou=true;mostrar();});
+}
+function rotina(){
+  relogio();
+  var espera=(falhou?5:30)*60000;
+  if(cidade&&Date.now()-tentativa>espera)atualizar();
+}
+
+/* escolher cidade */
+$('cidade').onclick=function(){$('msg').textContent='';$('cidades').innerHTML='';$('qCidade').value='';abrir('tCidade');};
+$('fCidade').onsubmit=function(e){
+  e.preventDefault();var q=$('qCidade').value.trim();if(!q)return;
+  $('qCidade').blur();$('cidades').innerHTML='';$('msg').textContent='Procurando...';
+  pegar('https://geocoding-api.open-meteo.com/v1/search?count=10&countryCode=BR&language=pt&name='+encodeURIComponent(q),function(j){
+    var r=j.results||[];$('msg').textContent=r.length?'Toque na sua cidade:':'Não achei essa cidade. Digite só o nome, sem o estado.';
+    r.forEach(function(c){
+      var b=el('button','item',c.name);b.appendChild(el('span','',[c.admin2!==c.name?c.admin2:'',c.admin1].filter(Boolean).join(', ')));
+      b.onclick=function(){cidade={nome:c.name,lat:c.latitude,lon:c.longitude};clima=null;falhou=false;
+        gravar('cidade',cidade);gravar('clima',null);mostrar();atualizar();abrir(null);};
+      $('cidades').appendChild(b);
+    });
+  },function(){$('msg').textContent='Não consegui procurar agora. Confira o Wi-Fi e tente de novo.';});
+};
+
+/* receitas */
+var daIa=ler('receitasIa')||[];
+function item(r){
+  var b=el('button','item',r.nome);b.appendChild(el('span','',r.tempo));
+  b.onclick=function(){verReceita(r);};$('lista').appendChild(b);
+}
+function listar(){$('lista').innerHTML='';daIa.forEach(item);RECEITAS.forEach(item);$('estadoIa').textContent=ler('chaveIa')?'ligada':'desligada';}
+listar();
+function verReceita(r){
+  $('rNome').textContent=r.nome;
+  var a=$('ings'),p=$('passos'),ol=el('ol');a.innerHTML='';p.innerHTML='';
+  a.appendChild(el('h3','','Ingredientes ('+r.rende+')'));
+  r.ingredientes.forEach(function(t){
+    var b=el('button','ing');b.appendChild(el('i'));b.appendChild(el('div','',t));
+    b.onclick=function(){b.classList.toggle('ok');};a.appendChild(b);
+  });
+  p.appendChild(el('h3','','Preparo'));
+  r.passos.forEach(function(s){
+    var li=el('li','',s.t||s);
+    if(s.min){var b=el('button','claro min','Marcar '+s.min+' min');b.onclick=function(){marcar(s.min,r.nome);};li.appendChild(b);}
+    ol.appendChild(li);
+  });
+  p.appendChild(ol);abrir('tReceita');$('rRolar').scrollTop=0;
+}
+$('bReceitas').onclick=function(){abrir('tReceitas');};
+$('bLista').onclick=function(){abrir('tReceitas');};
+$('bVoltaRec').onclick=function(){abrir('tReceita');};
+
+/* perguntas à IA (Gemini). A chave fica no localStorage do iPad e nunca neste arquivo, que é público. */
+var MODELOS=['gemini-flash-lite-latest','gemini-flash-latest'];
+var PEDIDO='Você ajuda na cozinha de uma casa no Brasil. Responda em português do Brasil, com medidas brasileiras, só com JSON. '+
+ 'Se pedirem uma receita ou disserem o que têm em casa, use {"receita":{"nome":"","tempo":"35 min","rende":"4 pessoas","ingredientes":["2 ovos"],"passos":[{"t":"texto do passo","min":10}]}}. '+
+ 'Em "min" ponha os minutos inteiros só quando o passo pede espera; senão, 0. Inclua temperatura do forno e ponto de cozimento seguro. '+
+ 'Se for outra dúvida de cozinha, use {"resposta":"texto curto, sem formatação"}. Não invente se não souber.';
+var perguntando=false;
+function aviso(t){$('msgIa').hidden=!t;$('msgIa').textContent=t||'';}
+function limpar(r){
+  if(!r||!r.nome||!Array.isArray(r.ingredientes)||!Array.isArray(r.passos)||!r.passos.length)return null;
+  return {nome:String(r.nome),tempo:String(r.tempo||''),rende:String(r.rende||'rendimento não informado'),
+    ingredientes:r.ingredientes.map(String),
+    passos:r.passos.map(function(p){return {t:String(p&&p.t||p),min:Math.min(600,Math.max(0,Math.round(+(p&&p.min))||0))};})};
+}
+function perguntar(q,n){
+  var x=new XMLHttpRequest(),falha=function(t){perguntando=false;aviso(t);};
+  x.open('POST','https://generativelanguage.googleapis.com/v1beta/models/'+MODELOS[n]+':generateContent');
+  x.setRequestHeader('Content-Type','application/json');x.setRequestHeader('x-goog-api-key',ler('chaveIa'));
+  x.timeout=60000;
+  x.onload=function(){
+    var j=null,o=null;try{j=JSON.parse(x.responseText);}catch(e){}
+    if(x.status!==200){
+      if((x.status===404||x.status===429||x.status>=500)&&n+1<MODELOS.length)return perguntar(q,n+1);
+      if(x.status===429)return falha('O limite gratuito de perguntas acabou por agora. Tente de novo mais tarde.');
+      if(x.status===400||x.status===401||x.status===403)return falha('O Google recusou a chave. Confira em "Configurar a inteligência artificial", no fim da lista.');
+      return falha('A inteligência artificial não respondeu. Tente de novo daqui a pouco.');
+    }
+    try{o=JSON.parse(j.candidates[0].content.parts.filter(function(p){return p.text&&!p.thought;}).map(function(p){return p.text;}).join(''));}catch(e){}
+    var r=o&&limpar(o.receita);
+    if(r){
+      perguntando=false;aviso('');$('qReceita').value='';
+      daIa=[r].concat(daIa.filter(function(v){return v.nome!==r.nome;})).slice(0,20);
+      gravar('receitasIa',daIa);listar();
+      if(!$('tReceitas').hidden)verReceita(r);
+    }else if(o&&o.resposta)falha(String(o.resposta));
+    else falha('Não entendi a resposta. Tente perguntar de outro jeito.');
+  };
+  x.onerror=x.ontimeout=function(){falha('Não consegui falar com a inteligência artificial. Confira o Wi-Fi e tente de novo.');};
+  x.send(JSON.stringify({systemInstruction:{parts:[{text:PEDIDO}]},contents:[{role:'user',parts:[{text:q}]}],generationConfig:{responseMimeType:'application/json'}}));
+}
+$('fReceita').onsubmit=function(e){
+  e.preventDefault();var q=$('qReceita').value.trim();if(!q||perguntando)return;$('qReceita').blur();
+  if(!ler('chaveIa')){$('bIaTira').hidden=true;$('msgChave').textContent='Para perguntar, primeiro salve a chave.';abrir('tIa');return;}
+  perguntando=true;aviso('Pensando na resposta...');perguntar(q,0);
+};
+$('bIa').onclick=function(){$('msgChave').textContent='';$('bIaTira').hidden=!ler('chaveIa');abrir('tIa');};
+$('bIaVolta').onclick=function(){abrir('tReceitas');};
+$('fIa').onsubmit=function(e){
+  e.preventDefault();var k=$('qIa').value.replace(/\s/g,'');if(!k)return;
+  gravar('chaveIa',k);$('qIa').value='';listar();aviso('Chave salva. Pergunte uma receita para testar.');abrir('tReceitas');
+};
+$('bIaTira').onclick=function(){gravar('chaveIa',null);listar();$('bIaTira').hidden=true;$('msgChave').textContent='Chave apagada.';};
+
+/* timer */
+var fim=0,resto=0,tocando=false,audio=null,ultimoBipe=0;
+function ligarSom(){ /* o iPad só libera som depois de um toque */
+  try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();if(audio.state!=='running')audio.resume();}catch(e){}
+}
+function bipe(){
+  if(!audio)return;
+  [0,.25,.5].forEach(function(t){
+    var o=audio.createOscillator(),g=audio.createGain(),i=audio.currentTime+t;
+    o.frequency.value=880;g.gain.setValueAtTime(.5,i);g.gain.setValueAtTime(0,i+.15);
+    o.connect(g);g.connect(audio.destination);o.start(i);o.stop(i+.16);
+  });
+}
+function falta(){return fim?Math.max(0,fim-Date.now()):resto;}
+function iniciar(ms){ligarSom();tocando=false;resto=0;fim=Date.now()+ms;pintar();}
+function marcar(min,nome){$('tTitulo').textContent=nome;$('bVoltaRec').hidden=false;iniciar(min*60000);abrir('tTimer');}
+function zerar(){fim=0;resto=0;tocando=false;$('tTitulo').textContent='Timer';$('bVoltaRec').hidden=true;pintar();}
+function pintar(){
+  if(fim&&Date.now()>=fim){fim=0;resto=0;tocando=true;abrir('tTimer');}
+  var s=Math.ceil(falta()/1000),h=Math.floor(s/3600),txt=(h?h+':':'')+dois(Math.floor(s%3600/60))+':'+dois(s%60);
+  $('conta').textContent=tocando?'Pronto!':txt;
+  $('rotTimer').textContent=s?txt:'Timer';
+  $('tTimer').className='tela'+(tocando?' tocando':'');
+  $('bPausa').hidden=!s;$('bPausa').textContent=fim?'Pausar':'Continuar';
+  $('bZera').hidden=!s&&!tocando;$('bZera').textContent=tocando?'Parar o alarme':'Zerar';
+  if(tocando&&Date.now()-ultimoBipe>1500){ultimoBipe=Date.now();bipe();}
+}
+var mais=document.querySelectorAll('.mais');
+for(var m=0;m<mais.length;m++)mais[m].onclick=function(){
+  var ms=this.getAttribute('data-m')*60000;
+  if(resto){resto+=ms;pintar();}else iniciar(falta()+ms);
+};
+$('bPausa').onclick=function(){if(fim){resto=falta();fim=0;pintar();}else iniciar(resto);};
+$('bZera').onclick=zerar;
+$('bTimer').onclick=function(){abrir('tTimer');};
+
+document.addEventListener('visibilitychange',function(){if(!document.hidden){rotina();mostrar();pintar();}});
+relogio();mostrar();atualizar();pintar();
+setInterval(function(){rotina();pintar();},500);
+setInterval(mostrar,60000);
+})();
+</script>
+</body>
+</html>
